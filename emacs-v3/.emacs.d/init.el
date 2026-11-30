@@ -411,7 +411,8 @@ For a location, jump to it."
   (which-key-allow-imprecise-window-fit nil)
   (which-key-separator " → ")
   :config
-  (which-key-mode))
+  (which-key-mode)
+  (which-key-enable-god-mode-support))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;
