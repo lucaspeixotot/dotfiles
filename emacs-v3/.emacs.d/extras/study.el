@@ -1,13 +1,13 @@
 ;; -*- lexical-binding: t; -*-
 ;;; study.el --- Study rotation: least-recently-studied, priority groups
 
-;; Data files: any Org file under `my/study-dir' (default ~/study/org/).
+;; Data files: any Org file under `my/study-dir' (default ~/org/study/).
 ;; Model: level-1 headings = subjects, tagged :P0: or :P1: (optionally
 ;; :fast: for double weight), TODO state ONCYCLE.  Clock in/out per
 ;; subject (C-c C-x C-i / C-c C-x C-o).  Rotation order = weighted
 ;; least-recently-clocked.  Only ONCYCLE subjects participate.
 
-(defvar my/study-dir (expand-file-name "~/study/org/")
+(defvar my/study-dir (expand-file-name "~/org/study/")
   "Directory containing study tracking Org files.")
 
 (defun my/study-last-clocked ()

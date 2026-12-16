@@ -241,7 +241,14 @@
   ;; variable `global-corfu-modes' to exclude certain modes.
   (setq tab-always-indent 'complete)
   (setq global-corfu-minibuffer nil)
+  ;; Auto-popup ao digitar (precisa para completar #tag do supertag).
+  (setq corfu-auto t)
   (global-corfu-mode)
+
+  ;; Corfu 2.x separa o auto-completion em `corfu-auto.el'; ajusta o prefixo
+  ;; minimo para 1, assim `#t' ja sugere as tags existentes.
+  (with-eval-after-load 'corfu-auto
+    (setq corfu-auto-prefix 1))
 
   ;; Enable optional extension modes:
   (corfu-history-mode)

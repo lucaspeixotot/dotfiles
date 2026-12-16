@@ -6,7 +6,9 @@
 (use-package anki-editor
   :straight t
   :custom
-  (anki-editor-default-note-type "Basic"))
+  (anki-editor-default-note-type "Basic")
+  (anki-editor-latex-style 'mathjax)
+  (anki-editor-break-consecutive-braces-in-latex t))
 
 ;;; Deck file (Denote) -----------------------------------------------------
 

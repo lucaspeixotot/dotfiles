@@ -106,8 +106,9 @@
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
 
-;; Electric pair
-(electric-pair-mode)
+;; Electric pair (desabilitado: o auto-close de [[ ( ]] interferia na
+;; completacao de link do supertag e incomodava no uso geral)
+;; (electric-pair-mode)
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

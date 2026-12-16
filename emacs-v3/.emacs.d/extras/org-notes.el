@@ -332,26 +332,15 @@ Optional argument CANDIDATE is the selected item."
   (org-yank-image-save-method "./images")
   (org-startup-with-inline-images t)
   (org-directory "~/org/")
-  (org-agenda-files '("~/org/inbox.org"
-                      "~/org/tasks.org"
-                      "~/study/org/"))
+  (org-agenda-files '("~/org/inbox.org"))
   (org-default-notes-file "~/org/inbox.org")
-  (org-refile-targets '(("~/org/tasks.org" :maxlevel . 3)
-                        ("~/org/inbox.org" :maxlevel . 3)))
+  (org-refile-targets '(("~/org/inbox.org" :maxlevel . 3)))
   (org-refile-use-outline-path 'file)
   (org-outline-path-complete-in-steps nil)
   (org-capture-templates
-   `(("i" "Inbox task" entry
+   `(("t" "Inbox" entry
       (file+headline ,(expand-file-name "inbox.org" org-directory) "Inbox")
-      "* TODO %?\n  DATE: %U\n"
-      :supertag t)
-     ("t" "Active task" entry
-      (file+headline ,(expand-file-name "tasks.org" org-directory) "Tasks")
-      "* TODO %?\n  DATE: %U\n"
-      :supertag t)
-     ("l" "Task linked to current location" entry
-      (file+headline ,(expand-file-name "inbox.org" org-directory) "Inbox")
-      "* TODO %?\n  DATE: %U\n  RELATED LOCATION: %a\n"
+      "* TODO %?\n"
       :supertag t)))
   :config
   (with-eval-after-load 'org
@@ -690,9 +679,18 @@ current Denote note."
   :straight (supertag :type git :host github :repo "yibie/supertag")
   :after textui
   :init
-  ;; Must be set BEFORE supertag loads:
-  (setq supertag-sync-directories '("~/org/" "~/denote-notes/" "~/study/org/"))
-  (setq supertag-file-id-source 'denote)
+  ;; These must be set BEFORE supertag loads (the package validates its
+  ;; config on load and only then installs the capture integration).
+  (setq supertag-sync-directories '("~/org/"))
+  ;; Estudo fica no pipeline próprio (study.el), fora do supertag.
+  (setq supertag-sync-exclude-directories '("~/org/study/"))
+  ;; File nodes: `auto' accepts both a Denote `#+identifier:' and a
+  ;; top-of-file Org `:ID:'; `denote' would ignore the plain Org files
+  ;; in ~/org.
+  (setq supertag-file-id-source 'auto)
+  ;; Lets templates carrying `:supertag t' get an :ID: on finalize.
+  ;; Read once when supertag-node.el loads, so it cannot go in :config.
+  (setq supertag-org-capture-auto-enable t)
   (which-key-add-key-based-replacements "C-c n t" "Supertag")
   :bind
   (:prefix-map my-supertag-map
@@ -706,7 +704,119 @@ current Denote note."
    ("p" . supertag-promote)
    ("d" . supertag-discovery)
    ("m" . supertag-menu)
+   ("T" . my/supertag-tags)
+   ("A" . my/supertag-adopt-tags)
    ("q" . supertag-add-query-block))
+  ;; Os comandos são autoloads de módulos de view (supertag-view-stream e
+  ;; companhia), que NÃO carregam supertag.el. Sem o :demand, o primeiro
+  ;; comando abre uma Store vazia, sem ler o banco do disco — e qualquer
+  ;; captura depois grava nós nessa Store vazia. Carregar na inicialização
+  ;; garante o `supertag-init' (leitura do banco, timers, guarda).
+  :demand t
   :config
-  ;; Optional: org-capture templates with `:supertag t' get an :ID: on finalize.
-  (setq supertag-org-capture-auto-enable t))
+  ;; Buffers Org abertos ANTES do carregamento não recebem o hook de sync
+  ;; do `org-mode-hook'; sem isso, editar uma tag e salvar não sincroniza.
+  (dolist (buf (buffer-list))
+    (with-current-buffer buf
+      (when (and (derived-mode-p 'org-mode) (buffer-file-name))
+        (supertag-sync-setup-realtime-hooks))))
+
+  ;; O `org-capture-finalize' salva o arquivo ANTES de rodar
+  ;; `org-capture-after-finalize-hook', e é nesse hook que o supertag insere
+  ;; o :ID:. Resultado: o ID ficava só no buffer (autosave), nunca no disco.
+  (defun my/supertag-capture-save-target (&rest _)
+    "Grava o arquivo-alvo depois que o supertag insere o :ID:."
+    (when (and (boundp 'org-capture-last-stored-marker)
+               (markerp org-capture-last-stored-marker)
+               (buffer-live-p (marker-buffer org-capture-last-stored-marker)))
+      (with-current-buffer (marker-buffer org-capture-last-stored-marker)
+        (when (buffer-modified-p)
+          (save-buffer)))))
+
+  (unless (advice-member-p #'my/supertag-capture-save-target
+                           'supertag-org-capture-after-finalize)
+    (advice-add 'supertag-org-capture-after-finalize :after
+                #'my/supertag-capture-save-target)))
+
+;; O Tag Manager (`supertag-view-tags') mostra só tags *definidas* (árvore
+;; `:extends'), e as keywords do Denote entram no banco como ocorrências.
+;; Este comando lista o que está de fato em uso, com a contagem de nós.
+(defvar my/supertag-tags-mode-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map special-mode-map)
+    (define-key map (kbd "RET") #'my/supertag-tags-open-stream)
+    (define-key map (kbd "g") #'my/supertag-tags)
+    map)
+  "Keymap do buffer `my/supertag-tags'.")
+
+(defun my/supertag-tags--tag-at-point ()
+  "Return the tag name on the current line, or nil."
+  (save-excursion
+    (beginning-of-line)
+    (when (looking-at "\\s-*[0-9]+\\s-+\\(.+\\)$")
+      (string-trim (match-string 1)))))
+
+(defun my/supertag-tags-open-stream ()
+  "Open the stream of the tag on the current line."
+  (interactive)
+  (let ((tag (my/supertag-tags--tag-at-point)))
+    (if tag
+        (supertag-view-stream tag)
+      (user-error "Nenhuma tag nesta linha"))))
+
+(defun my/supertag-tags ()
+  "List every tag in use in the vault, most used first.
+Unlike `supertag-view-tags' (defined Semantic Tags only), this counts tag
+occurrences, so Denote `#+filetags:' and inline `#tag' both show up."
+  (interactive)
+  (require 'supertag)
+  (let ((counts (make-hash-table :test #'equal)))
+    (maphash (lambda (_id node)
+               (dolist (tag (plist-get node :tag-occurrences))
+                 (when (stringp tag)
+                   (puthash tag (1+ (gethash tag counts 0)) counts))))
+             (supertag-store-get-collection :nodes))
+    (let (rows)
+      (maphash (lambda (tag n) (push (list n tag) rows)) counts)
+      (setq rows (sort rows (lambda (a b)
+                              (if (= (car a) (car b))
+                                  (string< (cadr a) (cadr b))
+                                (> (car a) (car b))))))
+      (with-current-buffer (get-buffer-create "*Supertag Tags*")
+        (let ((inhibit-read-only t))
+          (erase-buffer)
+          (insert (format "TAGS / %d DISTINTAS\n\n" (length rows)))
+          (dolist (row rows)
+            (insert (format "%6d  %s\n" (car row) (cadr row))))
+          (goto-char (point-min)))
+        (special-mode)
+        (use-local-map my/supertag-tags-mode-map)
+        (pop-to-buffer (current-buffer))))))
+
+;; Torna "definidas" as tags digitadas a mao (ocorrencias), para que passem
+;; a aparecer no Stream e no Tag Manager. Roda `supertag-tag-ensure' em cada
+;; token em uso e depois ressincroniza (nao mexe nos arquivos Org).
+(defun my/supertag-adopt-tags ()
+  "Define every in-use tag occurrence as a Semantic Tag and re-sync."
+  (interactive)
+  (require 'supertag)
+  (let ((tokens (make-hash-table :test #'equal)))
+    (maphash (lambda (_id node)
+               (dolist (tag (plist-get node :tag-occurrences))
+                 (when (stringp tag) (puthash tag t tokens))))
+             (supertag-store-get-collection :nodes))
+    (maphash (lambda (tag _v) (ignore-errors (supertag-tag-ensure tag)))
+             tokens)
+    (supertag-sync-full-rescan)
+    (message "Supertag: tags definidas e nos ressincronizados.")))
+
+;; Corfu 2.14 pode chamar o :exit-function da completacao de referencia com
+;; status nil (ex.: ao sair por corfu-quit-no-match/boundary). O supertag so
+;; materializa o link com status finished/exact/sole, entao a string crua do
+;; candidato ficava no buffer. Normaliza nil -> finished: se o candidato for
+;; uma referencia real (tem a propriedade supertag-reference-*), o link vira
+;; [[id:...][titulo]]; se nao for, o codigo interno ja nao faz nada.
+(with-eval-after-load 'supertag-link
+  (advice-add 'supertag-reference--post-completion :around
+              (lambda (fn selected status open-marker &rest args)
+                (apply fn selected (or status 'finished) open-marker args))))

@@ -141,6 +141,17 @@ concursos-cardify.>
 - Own wording: never paste the professor's comment verbatim; keep legal citations.
 - Enumerate concepts/requirements/species when present (cardify uses them for
   Cloze cards).
+- Exact sciences (matemática financeira, estatística, ciência de dados): the
+  Explicação MUST carry the ORIGINAL formulas — in general/symbolic form, NOT
+  with the numbers already substituted — plus the FULL reasoning chain from
+  those formulas to the final answer. The Explicação is the single source that
+  cardify turns into cards, so the math needed to understand and solve the
+  question belongs HERE, never only in the Aprofundamento.
+- Formula formatting (Org/LaTeX): write math as inline LaTeX — $...$ or
+  \(...\) — so it renders with C-c C-x C-l in an Org buffer (gptel). State the
+  general formula first (e.g. $a_{n|i} = \frac{1-(1+i)^{-n}}{i}$,
+  $PMT = \frac{D}{a_{n|i}}$); show any numeric substitution as a separate
+  reasoning step, never as a substitute for the general form.
 - Robust to non-true/false formats:
   - Multiple choice: state the content of the correct alternative + the
     specific error of each distractor as knowledge (not "letra A está errada"),

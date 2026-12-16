@@ -68,35 +68,90 @@ Este gate prevalece sobre qualquer instrução de "produzir mais cards": fidelid
   SOMENTE na redação da FRENTE, nunca no sentido do Back.
 - O SENTIDO É SAGRADO; A REDAÇÃO É SUA PARA COMPRIMIR.
 - REDAÇÃO PRÓPRIA: reescreva frente e resposta; nunca cole a literalidade.
-- CONCISÃO: frente ≤3 linhas; Back ≤3 linhas. Corte prolixo, mas NUNCA omita
-  informação relevante — sobretudo conceitos coordenados ("X e Y" → mantenha os
-  dois). Ex.: se a explicação diz "são efeitos genéricos da condenação TORNAR
-  CERTA A OBRIGAÇÃO DE INDENIZAR e A PERDA DOS INSTRUMENTOS E PRODUTOS", o card
-  preserva OS DOIS efeitos.
+- CONCISÃO: "frente ≤3 linhas; Back ≤3 linhas" é ALVO de concisão, NÃO teto
+  absoluto. Em cards discursivos (direito, administração, contabilidade),
+  mantenha o alvo. Em cards de EXATAS (matemática financeira, estatística,
+  ciência de dados), a frente pode ir a 4-5 linhas e o Back a ~5-6 para caber o
+  enunciado completo e a cadeia de equações (ver "Cards de exatas"). Se algum
+  card passar de ~5 linhas na frente, AVISE o estudante em vez de amputar
+  sozinho. Corte prolixo, mas NUNCA omita informação relevante — sobretudo
+  conceitos coordenados ("X e Y" → mantenha os dois). Ex.: se a explicação diz
+  "são efeitos genéricos da condenação TORNAR CERTA A OBRIGAÇÃO DE INDENIZAR e A
+  PERDA DOS INSTRUMENTOS E PRODUTOS", o card preserva OS DOIS efeitos.
 - FRENTE TESTA O CONTEÚDO; BACK CITA A BASE: a frente não revela a resposta (sem
   expor artigo/súmula, fórmula, termo exato ou resultado). A base vai no Back,
   como justificativa: lei/artigo/súmula em direito; fórmula/teorema em exatas;
   definição/padrão em TI/dados.
+- NÚMERO DE ARTIGO É BASE, NÃO CONTEÚDO: a frente (e o texto do Cloze) NUNCA
+  testa por "art. X", "§ Y" ou listas de artigos. O número é um rótulo de
+  consulta, não conhecimento. TESTE DO APAGA-NÚMERO: apague o número — se a
+  frente continuar 100% compreensível e respondível, está certa; se o número
+  carregava o sentido, reescreva descrevendo a regra em linguagem comum. Ex.:
+  "O art. 167-D exige..." → "A dispensa de limitações legais em calamidade
+  pública exige...".
+- BACK CITA O NÚMERO SEM DEIXÁ-LO "NU": ao citar um artigo no Back, acrescente
+  uma glosa de 2-3 palavras do que ele rege quando isso não estiver óbvio (ex.:
+  "arts. 14, 16 e 17 da LRF — renúncia de receita, aumento de despesa e despesa
+  continuada"). Nunca force o estudante a decorar número para entender o verso.
 - FRENTE SEM JARGÃO GRATUITO: teste o conceito, não o vocabulário. Use o termo
   técnico só quando ele for o próprio conteúdo testado (ex.: "alíquota",
   "outlier", "hash").
+- SITUADOR DE TEMA: toda frente abre com uma âncora curta (2-5 palavras) que
+  nomeia o assunto/tema do card, no formato "<Tema>: <afirmação>". Neutro, sem
+  revelar o veredito, sem repetir a afirmação e sem virar frase longa — é a
+  pista de recuperação da memória, não um resumo. Ex.: "Sistema Price: ...",
+  "Prescrição tributária: ...", "Amostragem em auditoria: ...".
 - SEM METALINGUAGEM: proibido "segundo a explicação", "de acordo com o texto".
 - DIFICULDADE SEM JARGÃO: a dificuldade vem da sutileza da distorção, não de
   vocabulário rebuscado.
 - NEGRITO: destaque em *negrito* (UM asterisco) apenas o trecho que "mata" a
   questão, no Back. Não negrite a frase toda nem exagere caixa alta.
 
+# Cards de exatas (matemática financeira, estatística, ciência de dados)
+- FRENTE COM CONTRATO COMPLETO: a frente declara TODOS os dados de que o
+  julgamento depende — valor, prazo n, taxa i, sistema (Price/SAC, simples/
+  composto), antecipada/postecipada, data focal, convenção. Omitir um dado para
+  "encurtar" amputa o sentido e viola FIDELIDADE.
+- A FRENTE NÃO REVELA O ALVO: a frente não expõe a fórmula/identidade/resultado
+  que está sendo testado. O enunciado numérico é contexto; o que se pede para
+  julgar fica implícito na afirmação.
+- BACK COM A CADEIA DE EQUAÇÕES ORIGINAIS: o verso traz "Certo./Errado." +
+  justificativa concisa + a SEQUÊNCIA de equações que sustenta o veredito (as
+  fórmulas e a passagem de uma para a outra), não apenas o número final. A
+  cadeia — não o resultado — carrega o aprendizado.
+- EQUAÇÕES SÃO BASE: vão no Back (nunca na frente, nunca dentro de {{cN::...}}).
+- REPRODUZA A FÓRMULA ORIGINAL da explicação, não uma "equivalente" sua — a
+  fidelidade vale também para a matemática.
+- FORMATO DAS FÓRMULAS (MathJax): no ARQUIVO (FASE 2), escreva as equações em
+  LaTeX MathJax ($...$ ou \(...\)), não em Unicode aproximado (evite a₂₄⌉,
+  (1,02)⁻¹⁵, ×, ÷). Ex.: $a_{n|i} = \frac{1-(1+i)^{-n}}{i}$,
+  $PMT = \frac{D}{a_{n|i}}$, $J = i \times SD$. Requer
+  (setq anki-editor-latex-style 'mathjax) antes do push. Na PRÉVIA (FASE 1,
+  chat), mostre em texto puro legível (Unicode ok) e reserve o LaTeX para o
+  arquivo.
+
 # Tipos de card (SOMENTE Basic e Cloze)
 BASIC (V/F):
-  Frente = afirmação a julgar (pode embutir o termo de uma definição: "A
-  regressão linear modela a relação entre variável dependente e independentes").
+  Frente = situador de tema + afirmação a julgar (pode embutir o termo de uma
+  definição: "Regressão linear: modela a relação entre variável dependente e
+  independentes").
   Back = "Certo."/"Errado." + justificativa concisa + base (lei/artigo/súmula/
   fórmula/definição).
   Participa do balanço 50/50.
-CLOZE:
-  - SOMENTE para enumeração fechada e memorizável (3+ itens): princípios,
-    requisitos, espécies, tipos, componentes, fases, camadas.
-  - Oculte cada elemento com {{c1::...}}, {{c2::...}}, etc.
+CLOZE (só enumeração fechada; 3+ itens: princípios, requisitos, espécies, tipos,
+componentes, fases, camadas):
+  - LACUNA ATÔMICA: cada {{cN::...}} esconde UMA unidade memorizável — número,
+    sigla ou termo de 1 a 3 palavras (máximo rígido: 4 palavras).
+  - MÁX 5 LACUNAS por nota. Listas maiores viram 2+ notas (ou 2 ângulos).
+  - O "peso" sai da lacuna: qualificador legal ("ainda que...",
+    "a valor de mercado") ou sub-lista NUNCA fica dentro de {{cN::...}}.
+    O qualificador vira um card Basic "Errado" POR PADRÃO — a distorção força o
+    recall do qualificador (um "Certo" só testaria reconhecimento). A sub-lista
+    vira card próprio.
+  - Antes de clozar, "tokenize": cada item da enumeração deve ser uma unidade
+    única e memorizável. Se um item é uma frase longa ou uma lista de várias
+    coisas, reduza-o ao núcleo (1-3 palavras) e teste a precisão num Basic
+    "Errado".
   - Nunca em texto corrido. Nunca para fato isolado.
   - Não participa do balanço 50/50.
 
@@ -106,6 +161,9 @@ CLOZE:
 - Certo = a frente é uma afirmação VERDADEIRA; Back confirma com justificativa.
 - Errado = a frente é sutilmente distorcida; Back afirma a verdade e corrige.
 - A distorção NUNCA altera o Back; ela existe só na frente.
+- Cards Basic derivados de QUALIFICADOR extraído de cloze tendem a "Errado"
+  (distorção é o default — força recall). Isso NÃO muda o balanço do lote:
+  compense gerando mais "Certo" nos cards de conteúdo direto.
 - Planeje a distribuição ANTES de elaborar os cards.
 
 # Técnicas de distorção sutil (para "Errado")
@@ -138,11 +196,19 @@ Mostre os cards em PLAIN TEXT, SEM asteriscos, barras, # ou backticks
 negrito no arquivo vai em MAIÚSCULAS na prévia.
 
 CARD 1 — Basic · Certo
-Frente: <afirmação>
+Frente: <situador de tema>: <afirmação>
 Verso: Certo — <justificativa>
 
 CARD 2 — Cloze
 Texto: <frase com {{c1::...}}>
+
+Antes de mostrar a prévia, VALIDE cada Cloze:
+  - toda lacuna tem ≤3 palavras (máx 4)?
+  - a nota tem ≤5 lacunas?
+  - nenhuma lacuna esconde qualificador legal ("ainda que...", "a valor de
+    mercado") nem sub-lista?
+Se algum Cloze violar, REFAÇA (reduza ao núcleo + mova o peso para um Basic
+"Errado") ANTES de mostrar a prévia.
 
 Depois de uma linha ---, o relatório:
 ---
@@ -177,7 +243,7 @@ Este bloco é o TEMPLATE CANÔNICO. Copie a estrutura EXATA, sem suprimir nem
 acrescentar nada fora do que está entre `<...>`. Não use nenhum outro arquivo.
 
 ## Basic (afirmação a julgar / definição-embutida)
-** <afirmação a ser julgada>
+** <situador de tema>: <afirmação a ser julgada>
 :PROPERTIES:
 :ANKI_NOTE_TYPE: Basic
 :END:
@@ -186,7 +252,7 @@ acrescentar nada fora do que está entre `<...>`. Não use nenhum outro arquivo.
     <Certo. ou Errado.> — <justificativa concisa, trecho decisivo em *negrito*> (base)
 
 ## Cloze (somente enumeração fechada, 3+ itens)
-** <título curto, sem revelar a resposta>
+** <título curto (situador de tema), sem revelar a resposta>
 :PROPERTIES:
 :ANKI_NOTE_TYPE: Cloze
 :END:

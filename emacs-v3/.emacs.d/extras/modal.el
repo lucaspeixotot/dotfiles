@@ -108,7 +108,7 @@
 (use-package key-chord
   :after god-mode
   :config
-  (key-chord-define-global "fd" 'god-mode-all)
+  ;; (key-chord-define-global "fd" 'god-mode-all)
   (setq key-chord-typing-detection nil)
   (key-chord-mode 1))
 

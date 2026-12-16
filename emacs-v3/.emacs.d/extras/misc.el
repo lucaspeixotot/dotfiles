@@ -38,7 +38,14 @@
           help-mode
           compilation-mode))
   (popper-mode +1)
-  (popper-echo-mode +1))                ; For echo area hints
+  (popper-echo-mode +1)                 ; For echo area hints
+  :config
+  ;; dsh-bridge: não deixar o popper sequestrar o DSH-View (*dsh-bridge-output*),
+  ;; que casaria com o regexp "Output\\*$" e viraria um popup pequeno no rodapé.
+  (advice-add 'popper-popup-p :around
+              (lambda (orig buf)
+                (unless (string-match-p "\\`\\*dsh-bridge-" (buffer-name buf))
+                  (funcall orig buf)))))
 
 (use-package dired-preview
   :straight t)

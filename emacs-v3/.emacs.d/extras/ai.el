@@ -23,14 +23,14 @@
 (use-package eca-desk
   :straight (eca-desk :host github :repo "lucaspeixotot/eca-desk" :branch "main")
   :after eca
-  :bind (("C-c a d c" . eca-desk-chat)
-         ("C-c a d o" . eca-desk-open)
-         ("C-c a d p" . eca-desk-new-project)
-         ("C-c a d s" . eca-desk-new-session)
-         ("C-c a d r" . eca-desk-reference-chat)
-         ("C-c a d R" . eca-desk-add-repo)
-         ("C-c a d f" . eca-desk-add-local-folder)
-         ("C-c a d e" . eca-desk-export-chat))
+  :bind (("C-c a e c" . eca-desk-chat)
+         ("C-c a e o" . eca-desk-open)
+         ("C-c a e p" . eca-desk-new-project)
+         ("C-c a e s" . eca-desk-new-session)
+         ("C-c a e r" . eca-desk-reference-chat)
+         ("C-c a e R" . eca-desk-add-repo)
+         ("C-c a e f" . eca-desk-add-local-folder)
+         ("C-c a e e" . eca-desk-export-chat))
   :custom
   (eca-desk-git-ssh-hosts '(("personal" . "personal-github.com")
                             ("hpe" . "hpe-github.com"))))
@@ -127,10 +127,17 @@
 (use-package agent-shell
   :straight t
   :config
-  ;; DeepSeek Harness (dsh --profile acp) é o agente padrão do agent-shell.
+  ;; DeepSeek Harness é o agente padrão do agent-shell. O profile
+  ;; `acp-enhanced` (bundle dsh-acp-enhanced) expõe preset por sessão
+  ;; (`agent_preset`), modelo/effort e permission preset no ACP; o profile
+  ;; `acp` oficial não tem seletor de preset. Ver ~/.dsh/profiles/acp-enhanced.
   (setq agent-shell-preferred-agent-config 'deepseek)
+  (setq agent-shell-deepseek-acp-command
+        '("dsh" "--profile" "acp-enhanced"))
   ;; Reaproveita a chave já usada pelo gptel (DEEPSEEK_API_KEY_EMACS) e a
-  ;; repassa como DEEPSEEK_API_KEY ao processo `dsh --profile acp`.
+  ;; repassa como DEEPSEEK_API_KEY ao processo `dsh --profile acp-enhanced`.
+  ;; (O profile usa a rota deepseek-account via ~/.dsh/.credentials.yaml;
+  ;; a chave fica disponível para rotas deepseek-official.)
   (setq agent-shell-deepseek-authentication
         (agent-shell-deepseek-make-authentication
          :api-key (lambda () (getenv "DEEPSEEK_API_KEY_EMACS")))))
@@ -145,6 +152,43 @@
     (require 'dsh-emacs)
     (setq dsh-emacs-base-url "http://127.0.0.1:3080"
           dsh-emacs-server-auto-start nil)))
+
+;;; dsh-emacs-bridge: ponte two-way Emacs ↔ `dsh web` (perfil web, porta 3080).
+;;; É um plugin no DSH + pacote Emacs (dsh-bridge), que espelha a web UI e
+;;; renderiza LaTeX (\(...\) / $$...$$) em SVG via MathJax no DSH-View.
+;;; Requer o plugin `dsh-emacs-bridge` instalado no DSH e o `dsh web` rodando.
+(let ((dsh-bridge-dir (expand-file-name "~/.emacs.d/extras/local/dsh-emacs-bridge/emacs")))
+  (when (file-directory-p dsh-bridge-dir)
+    (add-to-list 'load-path dsh-bridge-dir)
+    (require 'dsh-bridge)
+    ;; Renderiza também o $...$ inline (padrão só reconhece \(...\) e $$...$$).
+    (add-to-list 'dsh-bridge-view-latex-delimiters 'inline-dollar)))
+
+;; Ajudante: renderiza o turno atual do DSH-View num buffer `md-mode'
+;; (tabelas como widgets + math), sem tocar no bridge.  Atalho: `C-c v' no View.
+(defun my/dsh-view-in-md-mode ()
+  "Render the current DSH-View turn in a separate `md-mode' buffer.
+Copies the View's raw Markdown into a new buffer and runs `md-mode' +
+`md-mode-render', giving md-mode's rendered tables (TextUI widgets) and
+math.  The DSH-View itself is left untouched."
+  (interactive)
+  (unless (derived-mode-p 'dsh-bridge-view-mode)
+    (user-error "Not in a DSH-View buffer"))
+  (require 'md-mode)
+  (let ((source (buffer-substring-no-properties (point-min) (point-max)))
+        (buf (get-buffer-create "*dsh-md*")))
+    (with-current-buffer buf
+      ;; O render anterior deixa o buffer read-only; libera antes de reescrever.
+      (setq buffer-read-only nil)
+      (erase-buffer)
+      (insert source)
+      (md-mode)
+      (md-mode-render)
+      (goto-char (point-min)))
+    (pop-to-buffer buf)))
+
+(with-eval-after-load 'dsh-bridge
+  (define-key dsh-bridge-view-mode-map (kbd "C-c v") #'my/dsh-view-in-md-mode))
 
 ;;; vui: biblioteca declarativa de UI (d12frosted/vui.el) usada pelo agent-ui.
 (use-package vui
@@ -238,6 +282,7 @@
 (define-key my/ai-map (kbd "m") 'gptel-menu)
 (define-key my/ai-map (kbd "a") 'gptel-add)
 (define-key my/ai-map (kbd "i") 'gptel-inline)
+(define-key my/ai-map (kbd "b") 'dsh-bridge)
 
 (define-prefix-command 'my/ai-context-map)
 (define-key my/ai-map (kbd "c") 'my/ai-context-map)
